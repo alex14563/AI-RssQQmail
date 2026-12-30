@@ -1,3 +1,5 @@
+import re
+import html as html_lib
 import os
 import ssl
 import smtplib
@@ -206,7 +208,21 @@ def build_html(items, failures):
                 title = zh_en_pair(it["title"])
                 link = it["link"]
                 time_s = escape_html(it["time"])
-                parts.append(f'<li><a href="{link}">{title}</a> <small>{time_s}</small></li>')
+                summary = (it.get("summary") or "").strip()
+                if summary:
+                    plain = html_lib.unescape(re.sub(r"<[^>]+>", " ", summary))
+                    plain = re.sub(r"\s+", " ", plain).strip()
+                    if len(plain) > 240:
+                        plain = plain[:240] + "…"
+                    summary_html = (
+                        '<div style="color:#666;font-size:13px;margin:4px 0 6px;">'
+                        f'{escape_html(plain)}</div>'
+                    )
+                else:
+                    summary_html = ""
+                parts.append(
+                    f'<li><a href="{link}">{title}</a> <small>{time_s}</small>{summary_html}</li>'
+                )
             parts.append("</ul>")
 
     if failures:
