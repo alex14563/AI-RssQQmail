@@ -114,6 +114,7 @@ def fetch_recent_items(feed_urls: list[str], since_utc: datetime, per_feed_limit
                     "title": e.get("title", "无标题"),
                     "link": e.get("link", ""),
                     "time": (t.isoformat() if t else ""),
+                    "summary": e.get("summary") or e.get("description") or "",
                 }
             )
 
